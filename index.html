@@ -612,10 +612,10 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 5,
-  defaultConstant: 0.08621,
+  defaultConstant: 0.0806,
   defaultMax: 100,
   constantLabel: 'mL per gallon, per ppm raised',
-  note: 'Based on BRS\u2019s General Adjustment recipe (7\u00bc cups magnesium chloride + \u00bd cup magnesium sulfate per gallon of RO/DI). Unverified against a real dose \u2014 BRS gates the exact figure behind their own calculator rather than publishing it, so this is carried over from the old constant rather than independently confirmed. Test it like NeoNitro if you want certainty.'
+  note: 'Based on BRS\u2019s General Adjustment recipe (7\u00bc cups magnesium chloride + \u00bd cup magnesium sulfate per gallon of RO/DI). Verified against a real dose (403 mL for a 50 ppm rise in 100 gallons).'
 }, {
   id: 'alkalinity',
   name: 'Soda Ash Liquid',
@@ -623,10 +623,10 @@ const PRODUCTS = [{
   unit: 'dKH',
   direction: 'up',
   step: 0.1,
-  defaultConstant: 1.42857,
+  defaultConstant: 0.7142,
   defaultMax: 1.4,
   constantLabel: 'mL per gallon, per dKH raised',
-  note: 'BRS doesn\u2019t publish a simple mL/gallon/dKH figure for the Pharma Soda Ash liquid mix \u2014 it\u2019s only exposed through their own calculator. This value is carried over from the old DIY baking-soda recipe entry and is NOT verified for the Soda Ash liquid product \u2014 please confirm or test before trusting it.'
+  note: 'Verified against a real dose (35.71 mL for a 0.5 dKH rise).'
 }, {
   id: 'calcium',
   name: 'Calcium Chloride',
@@ -715,7 +715,7 @@ const aminoById = id => AMINOS.find(a => a.id === id);
    Storage helpers (plain on-device localStorage, no account needed)
 --------------------------------------------------------------- */
 const TANKS_KEY = 'reef-dose-tanks';
-const SETTINGS_KEY = 'reef-dose-product-settings-v2';
+const SETTINGS_KEY = 'reef-dose-product-settings-v3';
 async function storageGet(key) {
   try {
     const raw = localStorage.getItem(key);
