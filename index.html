@@ -571,9 +571,9 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 0.5,
-  defaultConstant: 5,
+  defaultConstant: 0.1261,
   defaultMax: 2,
-  constantLabel: 'ppm raised per mL, per gallon'
+  constantLabel: 'mL per gallon, per ppm raised'
 }, {
   id: 'neophos',
   name: 'NeoPhos',
@@ -581,9 +581,9 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 0.01,
-  defaultConstant: 1.2,
+  defaultConstant: 3.785,
   defaultMax: 0.05,
-  constantLabel: 'ppm raised per mL, per gallon'
+  constantLabel: 'mL per gallon, per ppm raised'
 }, {
   id: 'phosphate-e',
   name: 'Phosphat-E',
@@ -593,7 +593,7 @@ const PRODUCTS = [{
   step: 0.01,
   defaultConstant: 0.25,
   defaultMax: 1.0,
-  constantLabel: 'ppm removed per mL, per gallon'
+  constantLabel: 'mL per gallon, per ppm removed'
 }, {
   id: 'magnesion',
   name: 'Brightwell Magnesion',
@@ -601,9 +601,9 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 5,
-  defaultConstant: 26,
+  defaultConstant: 0.03785,
   defaultMax: 100,
-  constantLabel: 'ppm raised per mL, per gallon',
+  constantLabel: 'mL per gallon, per ppm raised',
   note: 'Set to match BRS\u2019s 100 ppm/day guidance. Brightwell\u2019s own label is more conservative (max 0.5 mL/gal/day, ~13 ppm/day) \u2014 lower this if you\u2019d rather follow that instead.'
 }, {
   id: 'brs-magnesium',
@@ -612,20 +612,21 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 5,
-  defaultConstant: 11.6,
+  defaultConstant: 0.08621,
   defaultMax: 100,
-  constantLabel: 'ppm raised per mL, per gallon',
-  note: 'Based on BRS\u2019s General Adjustment recipe (7\u00bc cups magnesium chloride + \u00bd cup magnesium sulfate per gallon of RO/DI).'
+  constantLabel: 'mL per gallon, per ppm raised',
+  note: 'Based on BRS\u2019s General Adjustment recipe (7\u00bc cups magnesium chloride + \u00bd cup magnesium sulfate per gallon of RO/DI). Unverified against a real dose \u2014 BRS gates the exact figure behind their own calculator rather than publishing it, so this is carried over from the old constant rather than independently confirmed. Test it like NeoNitro if you want certainty.'
 }, {
   id: 'alkalinity',
-  name: 'Sodium Bicarbonate',
-  brand: 'Bulk Reef Supply (liquid stock)',
+  name: 'Soda Ash Liquid',
+  brand: 'Bulk Reef Supply (Pharma Soda Ash, 1-gal mix)',
   unit: 'dKH',
   direction: 'up',
   step: 0.1,
-  defaultConstant: 0.70,
+  defaultConstant: 1.42857,
   defaultMax: 1.4,
-  constantLabel: 'dKH raised per mL, per gallon'
+  constantLabel: 'mL per gallon, per dKH raised',
+  note: 'BRS doesn\u2019t publish a simple mL/gallon/dKH figure for the Pharma Soda Ash liquid mix \u2014 it\u2019s only exposed through their own calculator. This value is carried over from the old DIY baking-soda recipe entry and is NOT verified for the Soda Ash liquid product \u2014 please confirm or test before trusting it.'
 }, {
   id: 'calcium',
   name: 'Calcium Chloride',
@@ -633,16 +634,16 @@ const PRODUCTS = [{
   unit: 'ppm',
   direction: 'up',
   step: 5,
-  defaultConstant: 10,
+  defaultConstant: 0.1,
   defaultMax: 50,
-  constantLabel: 'ppm raised per mL, per gallon'
+  constantLabel: 'mL per gallon, per ppm raised'
 }];
 const AMINOS = [{
   id: 'coralamino',
   name: 'CoralAmino',
   brand: 'Brightwell Aquatics',
   perGalDenominator: 50,
-  recMin: 0.5,
+  recMin: 1,
   recMax: 1,
   recFreq: 'daily',
   maxAmt: 5,
@@ -714,7 +715,7 @@ const aminoById = id => AMINOS.find(a => a.id === id);
    Storage helpers (plain on-device localStorage, no account needed)
 --------------------------------------------------------------- */
 const TANKS_KEY = 'reef-dose-tanks';
-const SETTINGS_KEY = 'reef-dose-product-settings';
+const SETTINGS_KEY = 'reef-dose-product-settings-v2';
 async function storageGet(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -1042,7 +1043,7 @@ function ReefDoseCalculator() {
             constant: activeProduct.defaultConstant,
             maxDaily: activeProduct.defaultMax
           };
-          mL = gallons * (delta / s.constant);
+          mL = gallons * delta * s.constant;
           overMax = delta > s.maxDaily;
         }
       }
