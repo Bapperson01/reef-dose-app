@@ -1194,6 +1194,10 @@ function CalcView({
   aminoRange,
   goSettings
 }) {
+  const PHOSPHATE_SANITY_LIMIT = 0.4;
+  const curNum = parseFloat(current);
+  const tgtNum = parseFloat(target);
+  const phosphateTooHigh = param && param.key === 'phosphate' && (current !== '' && !isNaN(curNum) && curNum > PHOSPHATE_SANITY_LIMIT || target !== '' && !isNaN(tgtNum) && tgtNum > PHOSPHATE_SANITY_LIMIT);
   return /*#__PURE__*/React.createElement("div", {
     style: {
       maxWidth: 480,
@@ -1343,7 +1347,12 @@ function CalcView({
     onChange: setTarget,
     step: param.key === 'alkalinity' ? 0.1 : param.key === 'phosphate' ? 0.01 : 1,
     unit: param.unit
-  })), delta !== null && !noAction && activeProduct && /*#__PURE__*/React.createElement("div", {
+  })), phosphateTooHigh && /*#__PURE__*/React.createElement("div", {
+    style: warningBanner('amber')
+  }, /*#__PURE__*/React.createElement(IconAlert, {
+    size: 16,
+    color: C.amber
+  }), /*#__PURE__*/React.createElement("span", null, "That’s a very high phosphate reading — typical reef tank phosphate runs 0.03–0.3 ppm. Double check you didn’t enter a nitrate-scale number by mistake.")), delta !== null && !noAction && activeProduct && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: C.textMuted,
